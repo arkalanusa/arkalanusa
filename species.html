@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arkalanusa — Detail Spesies</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f1f0f;
+      color: #e8f5e9;
+    }
+
+    nav {
+      background-color: #0a150a;
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #2e7d32;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav .logo { font-size: 1.4rem; font-weight: bold; color: #a5d6a7; letter-spacing: 2px; }
+    nav ul { list-style: none; display: flex; gap: 30px; }
+    nav ul li a { color: #81c784; text-decoration: none; font-size: 0.95rem; }
+    nav ul li a:hover { color: #ffffff; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 30px 40px 0;
+      color: #81c784;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: #fff; }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 40px;
+    }
+
+    .detail-left {
+      background-color: #1a3a1a;
+      border: 1px solid #2e7d32;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      min-height: 300px;
+    }
+
+    .detail-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .detail-right h1 {
+      font-size: 2.2rem;
+      color: #a5d6a7;
+    }
+
+    .detail-right .latin {
+      font-style: italic;
+      color: #558b2f;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      width: fit-content;
+    }
+    .badge.kritis { background-color: #b71c1c; color: #fff; }
+    .badge.rentan { background-color: #e65100; color: #fff; }
+    .badge.aman   { background-color: #1b5e20; color: #fff; }
+
+    .detail-right p {
+      color: #c8e6c9;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    /* TAKSONOMI TABLE */
+    .section {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 40px;
+    }
+
+    .section h2 {
+      color: #66bb6a;
+      font-size: 1.2rem;
+      border-left: 4px solid #4caf50;
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+
+    .taksonomi-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #1a3a1a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .taksonomi-table tr {
+      border-bottom: 1px solid #2e7d32;
+    }
+
+    .taksonomi-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .taksonomi-table td {
+      padding: 14px 20px;
+      font-size: 0.95rem;
+    }
+
+    .taksonomi-table td:first-child {
+      color: #558b2f;
+      width: 160px;
+      font-weight: 600;
+    }
+
+    .taksonomi-table td:last-child {
+      color: #c8e6c9;
+    }
+
+    /* ANCAMAN */
+    .ancaman-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .ancaman-item {
+      background-color: #1a3a1a;
+      border: 1px solid #2e7d32;
+      border-left: 4px solid #b71c1c;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: #c8e6c9;
+    }
+
+    .ancaman-item .icon {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    /* MINI MAP */
+    #mini-map {
+      width: 100%;
+      height: 350px;
+      border-radius: 16px;
+      border: 2px solid #2e7d32;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      margin-top: 60px;
+      background-color: #0a150a;
+      color: #558b2f;
+      font-size: 0.85rem;
+      border-top: 1px solid #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">🌿 ARKALANUSA</div>
+    <ul>
+      <li><a href="index.html">Beranda</a></li>
+      <li><a href="index.html#spesies">Spesies</a></li>
+      <li><a href="index.html#peta">Peta Sebaran</a></li>
+      <li><a href="#">Tentang</a></li>
+    </ul>
+  </nav>
+
+  <a href="index.html" class="back-btn">← Kembali ke Beranda</a>
+
+  <!-- HERO DETAIL -->
+  <div class="detail-hero">
+    <div class="detail-left" id="spesies-emoji">🦧</div>
+    <div class="detail-right">
+      <h1 id="spesies-nama">Orangutan Kalimantan</h1>
+      <div class="latin" id="spesies-latin">Pongo pygmaeus</div>
+      <span class="badge kritis" id="spesies-badge">KRITIS</span>
+      <p id="spesies-deskripsi">
+        Orangutan Kalimantan adalah primata besar endemik pulau Kalimantan.
+        Nama "orangutan" berasal dari bahasa Melayu yang berarti "manusia hutan".
+        Mereka berbagi 97% DNA dengan manusia dan merupakan salah satu kerabat
+        terdekat kita. Populasinya terus menurun drastis akibat deforestasi,
+        perburuan liar, dan alih fungsi lahan menjadi perkebunan sawit.
+      </p>
+    </div>
+  </div>
+
+  <!-- TAKSONOMI -->
+  <div class="section">
+    <h2>📋 Klasifikasi Taksonomi</h2>
+    <table class="taksonomi-table">
+      <tr><td>Kingdom</td><td>Animalia</td></tr>
+      <tr><td>Filum</td><td>Chordata</td></tr>
+      <tr><td>Kelas</td><td>Mammalia</td></tr>
+      <tr><td>Ordo</td><td>Primates</td></tr>
+      <tr><td>Famili</td><td>Hominidae</td></tr>
+      <tr><td>Genus</td><td>Pongo</td></tr>
+      <tr><td>Spesies</td><td><em>Pongo pygmaeus</em></td></tr>
+    </table>
+  </div>
+
+  <!-- ANCAMAN -->
+  <div class="section">
+    <h2>⚠️ Ancaman Utama</h2>
+    <div class="ancaman-list">
+      <div class="ancaman-item">
+        <div class="icon">🌲</div>
+        <strong>Deforestasi</strong>
+        <p>Penebangan hutan untuk perkebunan sawit dan pertambangan menghancurkan habitat alami.</p>
+      </div>
+      <div class="ancaman-item">
+        <div class="icon">🔥</div>
+        <strong>Kebakaran Hutan</strong>
+        <p>Kebakaran hutan yang sering terjadi di Kalimantan menghanguskan area habitat yang luas.</p>
+      </div>
+      <div class="ancaman-item">
+        <div class="icon">🎯</div>
+        <strong>Perburuan Liar</strong>
+        <p>Diburu untuk diperdagangkan sebagai hewan peliharaan eksotis ilegal.</p>
+      </div>
+      <div class="ancaman-item">
+        <div class="icon">🏗️</div>
+        <strong>Fragmentasi Habitat</strong>
+        <p>Pembangunan jalan dan infrastruktur memecah habitat menjadi pulau-pulau kecil terisolasi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI MAP -->
+  <div class="section">
+    <h2>📍 Sebaran Geografis</h2>
+    <div id="mini-map"></div>
+  </div>
+
+  <footer>
+    Arkalanusa © 2026 — Data untuk Alam, Alam untuk Semua
+  </footer>
+
+<script src="data.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || 'orangutan-kalimantan';
+
+    const s = SPECIES_DATA.find(x => x.id === id);
+    if (!s) { window.location.href = 'index.html'; }
+
+    document.getElementById('spesies-emoji').textContent = s.emoji;
+    document.getElementById('spesies-nama').textContent = s.name;
+    document.getElementById('spesies-latin').textContent = s.latin;
+    document.getElementById('spesies-deskripsi').textContent = s.description.en;
+
+    const badge = document.getElementById('spesies-badge');
+    badge.textContent = s.statusLabel.en.toUpperCase();
+    badge.className = 'badge ' + (s.status === 'critical' ? 'kritis' : s.status === 'vulnerable' ? 'rentan' : 'aman');
+
+    const t = s.taxonomy;
+    document.querySelector('.taksonomi-table').innerHTML = `
+      <tr><td>Kingdom</td><td>${t.kingdom}</td></tr>
+      <tr><td>Phylum</td><td>${t.phylum}</td></tr>
+      <tr><td>Class</td><td>${t.class}</td></tr>
+      <tr><td>Order</td><td>${t.order}</td></tr>
+      <tr><td>Family</td><td>${t.family}</td></tr>
+      <tr><td>Genus</td><td>${t.genus}</td></tr>
+      <tr><td>Species</td><td><em>${t.species}</em></td></tr>
+    `;
+
+    document.querySelector('.ancaman-list').innerHTML = s.threats.map(th => `
+      <div class="ancaman-item">
+        <div class="icon">${th.icon}</div>
+        <strong>${th.title}</strong>
+        <p>${th.desc.en}</p>
+      </div>
+    `).join('');
+
+    const miniMap = L.map('mini-map').setView([s.location.lat, s.location.lng], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(miniMap);
+
+    const color = s.status === 'critical' ? '#e53935' : s.status === 'vulnerable' ? '#fb8c00' : '#43a047';
+    const icon = L.divIcon({
+      html: `<div style="background:${color};width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.4);">${s.emoji}</div>`,
+      className: '',
+      iconSize: [40, 40],
+      iconAnchor: [20, 20]
+    });
+
+    L.marker([s.location.lat, s.location.lng], { icon })
+      .addTo(miniMap)
+      .bindPopup(`<strong>${s.name}</strong>`)
+      .openPopup();
+
+    document.title = `Arkalanusa — ${s.name}`;
+  </script>
+
+</body>
+</html>
