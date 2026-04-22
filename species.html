@@ -183,6 +183,14 @@
       font-size: 0.85rem;
       border-top: 1px solid #2e7d32;
     }
+    .lang-toggle { display: flex; gap: 4px; }
+    .lang-btn {
+      padding: 5px 12px; border-radius: 6px;
+      border: 1px solid #4caf50; background: transparent;
+      color: #81c784; cursor: pointer; font-size: 0.85rem;
+      font-weight: bold; transition: all 0.2s;
+    }
+    .lang-btn.active { background-color: #4caf50; color: #0f1f0f; }
   </style>
 </head>
 <body>
@@ -193,8 +201,12 @@
       <li><a href="index.html">Beranda</a></li>
       <li><a href="index.html#spesies">Spesies</a></li>
       <li><a href="index.html#peta">Peta Sebaran</a></li>
-      <li><a href="#">Tentang</a></li>
+      <li><a href="#">About</a></li>
     </ul>
+    <div class="lang-toggle">
+      <button onclick="setLang('id')" id="btn-id" class="lang-btn">ID</button>
+      <button onclick="setLang('en')" id="btn-en" class="lang-btn">EN</button>
+    </div>
   </nav>
 
   <a href="index.html" class="back-btn">← Kembali ke Beranda</a>
@@ -273,17 +285,43 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id') || 'orangutan-kalimantan';
 
+    // Baca bahasa dari URL atau localStorage
+    let currentLang = params.get('lang') || localStorage.getItem('lang') || 'id';
+
     const s = SPECIES_DATA.find(x => x.id === id);
     if (!s) { window.location.href = 'index.html'; }
 
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+
+      document.getElementById('btn-id').classList.toggle('active', lang === 'id');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      // Update konten spesies
+      document.getElementById('spesies-deskripsi').textContent = s.description[lang];
+      const badge = document.getElementById('spesies-badge');
+      badge.textContent = s.statusLabel[lang].toUpperCase();
+
+      // Update ancaman
+      document.querySelector('.ancaman-list').innerHTML = s.threats.map(th => `
+        <div class="ancaman-item">
+          <div class="icon">${th.icon}</div>
+          <strong>${th.title}</strong>
+          <p>${th.desc[lang]}</p>
+        </div>
+      `).join('');
+
+      // Update back button
+      document.querySelector('.back-btn').href = `index.html?lang=${lang}`;
+    }
+
+    // Init halaman
     document.getElementById('spesies-emoji').textContent = s.emoji;
     document.getElementById('spesies-nama').textContent = s.name;
     document.getElementById('spesies-latin').textContent = s.latin;
-    document.getElementById('spesies-deskripsi').textContent = s.description.en;
-
-    const badge = document.getElementById('spesies-badge');
-    badge.textContent = s.statusLabel.en.toUpperCase();
-    badge.className = 'badge ' + (s.status === 'critical' ? 'kritis' : s.status === 'vulnerable' ? 'rentan' : 'aman');
+    document.getElementById('spesies-badge').className = 'badge ' + (s.status === 'critical' ? 'kritis' : s.status === 'vulnerable' ? 'rentan' : 'aman');
+    document.title = `Arkalanusa — ${s.name}`;
 
     const t = s.taxonomy;
     document.querySelector('.taksonomi-table').innerHTML = `
@@ -296,14 +334,7 @@
       <tr><td>Species</td><td><em>${t.species}</em></td></tr>
     `;
 
-    document.querySelector('.ancaman-list').innerHTML = s.threats.map(th => `
-      <div class="ancaman-item">
-        <div class="icon">${th.icon}</div>
-        <strong>${th.title}</strong>
-        <p>${th.desc.en}</p>
-      </div>
-    `).join('');
-
+    // Mini map
     const miniMap = L.map('mini-map').setView([s.location.lat, s.location.lng], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors'
@@ -322,7 +353,8 @@
       .bindPopup(`<strong>${s.name}</strong>`)
       .openPopup();
 
-    document.title = `Arkalanusa — ${s.name}`;
+    // Init bahasa
+    setLang(currentLang);
   </script>
 
 </body>

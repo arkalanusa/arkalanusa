@@ -137,7 +137,25 @@
       width: 14px; height: 14px;
       border-radius: 50%;
     }
-
+    .lang-toggle {
+      display: flex;
+      gap: 4px;
+    }
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid #4caf50;
+      background: transparent;
+      color: #81c784;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background-color: #4caf50;
+      color: #0f1f0f;
+    }
     /* FOOTER */
     footer {
       text-align: center; padding: 30px;
@@ -150,12 +168,16 @@
 
   <nav>
     <div class="logo">🌿 ARKALANUSA</div>
-    <ul>
-      <li><a href="#" class="active">Beranda</a></li>
-      <li><a href="#spesies">Spesies</a></li>
-      <li><a href="#peta">Peta Sebaran</a></li>
-      <li><a href="#">Tentang</a></li>
-    </ul>
+      <ul>
+        <li><a href="#" class="active">Beranda</a></li>
+        <li><a href="#spesies">Spesies</a></li>
+        <li><a href="#peta">Peta Sebaran</a></li>
+        <li><a href="#">Tentang</a></li>
+      </ul>
+        <div class="lang-toggle">
+          <button onclick="setLang('id')" id="btn-id" class="lang-btn active">ID</button>
+          <button onclick="setLang('en')" id="btn-en" class="lang-btn">EN</button>
+        </div>
   </nav>
 
   <div class="hero">
@@ -204,21 +226,83 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    const container = document.getElementById('cards-container');
-    SPECIES_DATA.forEach(s => {
-      const statusClass = s.status === 'critical' ? 'kritis' : s.status === 'vulnerable' ? 'rentan' : 'aman';
-      container.innerHTML += `
-        <div class="card" onclick="window.location.href='species.html?id=${s.id}'">
-          <div class="card-img">${s.emoji}</div>
-          <div class="card-body">
-            <h3>${s.name}</h3>
-            <div class="latin">${s.latin}</div>
-            <p>${s.description.en.substring(0, 100)}...</p>
-            <span class="badge ${statusClass}">${s.statusLabel.en}</span>
+    // Language system
+    let currentLang = localStorage.getItem('lang') || 'id';
+
+    const UI_TEXT = {
+      id: {
+        nav_home: "Beranda",
+        nav_species: "Spesies",
+        nav_map: "Peta Sebaran",
+        nav_about: "Tentang",
+        section_species: "🦎 Spesies Pilihan Indonesia",
+        section_map: "🗺️ Peta Sebaran Spesies",
+        hero_sub: "Mengenal keanekaragaman hayati Nusantara. Kita membutuhkan alam — alam tidak membutuhkan kita.",
+        legend_critical: "Kritis (CR)",
+        legend_vulnerable: "Rentan (VU)",
+        legend_safe: "Aman (LC)",
+        view_details: "Lihat Detail",
+        footer: "Data untuk Alam, Alam untuk Semua"
+      },
+      en: {
+        nav_home: "Home",
+        nav_species: "Species",
+        nav_map: "Distribution Map",
+        nav_about: "About",
+        section_species: "🦎 Featured Species of Indonesia",
+        section_map: "🗺️ Species Distribution Map",
+        hero_sub: "Exploring the biodiversity of the Nusantara. We need nature — nature does not need us.",
+        legend_critical: "Critical (CR)",
+        legend_vulnerable: "Vulnerable (VU)",
+        legend_safe: "Least Concern (LC)",
+        view_details: "View Details",
+        footer: "Data for Nature, Nature for All"
+      }
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('lang', lang);
+
+      // Update tombol aktif
+      document.getElementById('btn-id').classList.toggle('active', lang === 'id');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      // Update teks UI
+      const t = UI_TEXT[lang];
+      document.querySelector('nav ul li:nth-child(1) a').textContent = t.nav_home;
+      document.querySelector('nav ul li:nth-child(2) a').textContent = t.nav_species;
+      document.querySelector('nav ul li:nth-child(3) a').textContent = t.nav_map;
+      document.querySelector('nav ul li:nth-child(4) a').textContent = t.nav_about;
+      document.querySelector('.hero p').textContent = t.hero_sub;
+      document.querySelector('#spesies').textContent = t.section_species;
+      document.querySelector('#peta').textContent = t.section_map;
+      document.querySelector('footer p') && (document.querySelector('footer').textContent = `Arkalanusa © 2026 — ${t.footer}`);
+
+      // Re-render cards dengan bahasa baru
+      renderCards(lang);
+    }
+
+    function renderCards(lang) {
+      const container = document.getElementById('cards-container');
+      container.innerHTML = '';
+      SPECIES_DATA.forEach(s => {
+        const statusClass = s.status === 'critical' ? 'kritis' : s.status === 'vulnerable' ? 'rentan' : 'aman';
+        const t = UI_TEXT[lang];
+        container.innerHTML += `
+          <div class="card" onclick="window.location.href='species.html?id=${s.id}&lang=${lang}'">
+            <div class="card-img">${s.emoji}</div>
+            <div class="card-body">
+              <h3>${s.name}</h3>
+              <div class="latin">${s.latin}</div>
+              <p>${s.description[lang].substring(0, 100)}...</p>
+              <span class="badge ${statusClass}">${s.statusLabel[lang]}</span>
+            </div>
           </div>
-        </div>
-      `;
-    });
+        `;
+      });
+    }
+    setLang(currentLang);
 
     const map = L.map('map').setView([-2.5, 118], 5);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
